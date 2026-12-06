@@ -1,6 +1,3 @@
-# Copia este archivo como terraform.tfvars y rellena tus valores.
-# terraform.tfvars está en .gitignore: NUNCA se sube a GitHub.
-
 location        = "westeurope"
 project_name    = "tienda-plus"
 allowed_ingress = "Internet"            # o tu IP: "83.45.12.7/32"
