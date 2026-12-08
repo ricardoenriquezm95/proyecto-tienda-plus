@@ -1,6 +1,8 @@
 # Hito 3: Infraestructura como Código y patrón Reconciler
 
-**Nube:** Microsoft Azure · **Herramienta:** Terraform · **Cómputo:** Azure Container Apps
+**Nube:** Microsoft Azure  
+**Herramienta:** Terraform  
+**Cómputo:** Azure Container Apps
 
 ## 1. Infraestructura
 
@@ -16,16 +18,19 @@ El código está en [`infra/`](../infra) y se divide en tres módulos:
 - **App:** solo acepta tráfico web (puertos 80 y 443). Todo lo demás está bloqueado.
 - **Subred privada:** solo acepta conexiones desde la app y no tiene salida a Internet.
 
-**Declarativo e idempotente:** el código describe cómo debe quedar la infraestructura (el **estado esperado**), y Terraform decide los pasos para conseguirlo. Por eso cumple la **idempotencia**: repetir el mismo procedimiento da el mismo resultado, y si se aplica dos veces seguidas la segunda vez no cambia nada. Este `plan` sin cambios es también una **auditoría**: el reconciliador comprueba que la representación de la infraestructura es exacta y, como no hay diferencias, no hace nada.
+**Declarativo e idempotente:** el código describe cómo debe quedar la infraestructura y Terraform decide los pasos para conseguirlo. 
 
-<!-- Pega aquí docs/logs/06-plan-idempotencia.txt -->
 ```
+
 No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
 ```
 
 ## 2. Estado remoto y secretos
 
-**Almacén de estados (*state store*):** el fichero `terraform.tfstate` es la representación auditada del mundo que usa Terraform. Se guarda de forma remota en Azure Storage (creado en [`infra/bootstrap`](../infra/bootstrap)), no en el ordenador. Está protegido así:
+**Almacén de estados (*state store*):** el fichero `terraform.tfstate` es la representación auditada que usa Terraform. Se guarda de forma remota en Azure Storage (creado en [`infra/bootstrap`](../infra/bootstrap)), no en el ordenador. Está protegido así:
 - **Versionado:** se pueden recuperar versiones anteriores.
 - **Sin acceso público** y cifrado.
 - **Bloqueo:** si alguien ejecuta Terraform mientras otro lo está usando, se rechaza.
@@ -37,8 +42,8 @@ Prueba del bloqueo, con dos terminales a la vez:
 ![Error de bloqueo](img/hito3/03-lock-error.png)
 
 **Secretos:**
-- **Inicio de sesión:** se hace con `az login`, así que no hay contraseñas ni claves en el código.
-- **Archivos fuera de Git:** `terraform.tfvars` y `backend.hcl` están excluidos en el `.gitignore`. Al repositorio solo se suben sus plantillas `.example`.
+- **Inicio de sesión:** se hace con `az login`.
+- **Archivos fuera de Git.** 
 
 ## 3. Experimento del patrón Reconciler
 
@@ -59,7 +64,7 @@ terraform apply
 ![Escalado original: mínimo 0, máximo 1](img/hito3/07-container-app.png)
 
 ### Paso 2: Cambio manual en el estado real (drift)
-En el Portal de Azure cambié a mano las réplicas de la app: el **mínimo pasó de 0 a 2** y el **máximo de 1 a 3**.
+En el Portal de Azure cambié a mano las réplicas de la app: el mínimo pasó de 0 a 2 y el máximo de 1 a 3.
 
 ![Cambio manual en el portal](img/hito3/10-drift-portal.png)
 
@@ -67,10 +72,50 @@ En el Portal de Azure cambié a mano las réplicas de la app: el **mínimo pasó
 ```bash
 terraform plan
 ```
-<!-- Pega aquí docs/logs/11-plan-drift.txt -->
+
 ```
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # module.compute.azurerm_container_app.app will be updated in-place
+  ~ resource "azurerm_container_app" "app" {
+        id                            = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus"
+        name                          = "ca-tienda-plus"
+        tags                          = {
+            "hito"      = "3"
+            "managedBy" = "terraform"
+            "project"   = "tienda-plus"
+        }
+        # (10 unchanged attributes hidden)
+
+      ~ template {
+          ~ max_replicas                     = 3 -> 1
+          ~ min_replicas                     = 2 -> 0
+            # (4 unchanged attributes hidden)
+
+          - http_scale_rule {
+              - concurrent_requests = "10" -> null
+              - name                = "http-scaler" -> null
+            }
+
+            # (2 unchanged blocks hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
 ```
-Terraform consulta la API de Azure (`GetActual()`), compara el estado real con el esperado y muestra exactamente qué ha cambiado (`min_replicas` y `max_replicas`): a la izquierda el valor real y a la derecha el esperado.
+Terraform consulta la API de Azure (`GetActual()`), compara el estado real con el esperado y muestra exactamente qué ha cambiado (`min_replicas` y `max_replicas`).
 
 ![Plan con la diferencia](img/hito3/11-plan-drift.png)
 
@@ -78,17 +123,69 @@ Terraform consulta la API de Azure (`GetActual()`), compara el estado real con e
 ```bash
 terraform apply
 ```
-<!-- Pega aquí docs/logs/12-apply-reconcile.txt -->
+
 ```
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # module.compute.azurerm_container_app.app will be updated in-place
+  ~ resource "azurerm_container_app" "app" {
+        id                            = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus"
+        name                          = "ca-tienda-plus"
+        tags                          = {
+            "hito"      = "3"
+            "managedBy" = "terraform"
+            "project"   = "tienda-plus"
+        }
+        # (10 unchanged attributes hidden)
+
+      ~ template {
+          ~ max_replicas                     = 3 -> 1
+          ~ min_replicas                     = 2 -> 0
+            # (4 unchanged attributes hidden)
+
+          - http_scale_rule {
+              - concurrent_requests = "10" -> null
+              - name                = "http-scaler" -> null
+            }
+
+            # (2 unchanged blocks hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: 
+module.compute.azurerm_container_app.app: Modifying... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus]
+module.compute.azurerm_container_app.app: Modifications complete after 19s [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+aca_subnet_id = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public"
+app_url = "https://ca-tienda-plus.blacksand-7fa89baf.westeurope.azurecontainerapps.io"
+container_app_environment_id = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/managedEnvironments/cae-tienda-plus"
+container_app_name = "ca-tienda-plus"
+private_subnet_id = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data"
+resource_group = "rg-tienda-plus"
+storage_account_name = "sttiendaplustzs8hk"
+vnet_id = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus"
 ```
 ![Apply de corrección](img/hito3/12-apply-reconcile.png)
 ![Portal restaurado: mínimo 0, máximo 1](img/hito3/13-portal-restaurado.png)
 ![Sin cambios pendientes](img/hito3/14-no-changes.png)
 
-**Conclusión:**
-- **Regla 4 del patrón:** el estado real vuelve a coincidir con el esperado. El `plan` final sin cambios lo verifica: el usuario obtiene exactamente lo que se pretendía o un error.
-- **Auditoría:** cada reconciliación es implícitamente una auditoría. Si nada ha cambiado no hace nada, y si algo ha cambiado lo corrige.
-- **Diferencia con un controlador:** Kubernetes ejecuta el patrón en un bucle de control continuo (*control loop*). Terraform solo lo ejecuta cuando se lanza `plan` o `apply`. Para convertirlo en un controlador bastaría con ejecutar `terraform plan` de forma periódica, que es lo que se hará en el Hito 4 dentro del pipeline de CI/CD.
 
 ## 4. Destrucción de la infraestructura (`Destroy()`)
 
@@ -96,11 +193,33 @@ Al terminar se destruye toda la infraestructura para no generar gastos. Terrafor
 ```bash
 terraform destroy
 ```
-<!-- Pega aquí docs/logs/14-destroy.txt -->
+
 ```
-Destroy complete! Resources: XX destroyed.
+Plan: 0 to add, 0 to change, 18 to destroy.
+module.network.azurerm_subnet_route_table_association.private: Destruction complete after 5s
+module.network.azurerm_subnet_network_security_group_association.private: Destruction complete after 9s
+module.compute.azurerm_container_app.app: Destruction complete after 11s
+module.compute.azurerm_container_app_environment_storage.data: Destruction complete after 2s
+module.persistence.azurerm_storage_share.data: Destruction complete after 0s
+module.network.azurerm_route_table.private: Destruction complete after 10s
+module.persistence.azurerm_storage_account.data: Destruction complete after 5s
+module.persistence.random_string.suffix: Destruction complete after 0s
+module.network.azurerm_network_security_group.private: Destruction complete after 10s
+module.network.azurerm_subnet.private: Destruction complete after 10s
+module.compute.azurerm_container_app_environment.this: Destruction complete after 25m22s
+module.network.azurerm_subnet_network_security_group_association.aca: Destruction complete after 4s
+module.network.azurerm_subnet_route_table_association.aca: Destruction complete after 8s
+module.network.azurerm_network_security_group.aca: Destruction complete after 11s
+module.network.azurerm_route_table.public: Destruction complete after 11s
+module.network.azurerm_subnet.aca: Destruction complete after 11s
+module.network.azurerm_virtual_network.this: Destruction complete after 11s
+azurerm_resource_group.main: Destruction complete after 21s
+Destroy complete! Resources: 18 destroyed.
 ```
+
+[Log completo del destroy](logs/14-destroy.txt)
+
 ![Destroy](img/hito3/15-destroy-ok.png)
 ![Portal vacío](img/hito3/16-portal-vacio.png)
 
-Solo se conserva el almacenamiento del estado de Terraform, que se reutilizará en los siguientes hitos y apenas tiene coste.
+Solo se conserva `rg-tienda-plus-tfstate` (el almacén de estados, que se reutilizará en los siguientes hitos). El grupo `NetworkWatcherRG` lo crea Azure automáticamente al crear una VNet; no forma parte del código de Terraform y no genera costes.

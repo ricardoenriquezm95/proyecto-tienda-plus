@@ -1,22 +1,22 @@
 Acquiring state lock. This may take a few moments...
 module.persistence.random_string.suffix: Refreshing state... [id=tzs8hk]
-azurerm_resource_group.main: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus]
-module.network.azurerm_route_table.private: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/routeTables/rt-tienda-plus-private]
-module.network.azurerm_route_table.public: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/routeTables/rt-tienda-plus-public]
-module.network.azurerm_virtual_network.this: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus]
-module.network.azurerm_network_security_group.private: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/networkSecurityGroups/nsg-tienda-plus-private]
-module.network.azurerm_network_security_group.aca: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/networkSecurityGroups/nsg-tienda-plus-aca]
-module.persistence.azurerm_storage_account.data: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Storage/storageAccounts/sttiendaplustzs8hk]
-module.network.azurerm_subnet.private: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data]
-module.network.azurerm_subnet.aca: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public]
-module.network.azurerm_subnet_route_table_association.aca: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public]
-module.network.azurerm_subnet_network_security_group_association.aca: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public]
-module.network.azurerm_subnet_route_table_association.private: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data]
-module.network.azurerm_subnet_network_security_group_association.private: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data]
-module.compute.azurerm_container_app_environment.this: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.App/managedEnvironments/cae-tienda-plus]
-module.persistence.azurerm_storage_share.data: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.Storage/storageAccounts/sttiendaplustzs8hk/fileServices/default/shares/tienda-data]
-module.compute.azurerm_container_app_environment_storage.data: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.App/managedEnvironments/cae-tienda-plus/storages/tienda-data]
-module.compute.azurerm_container_app.app: Refreshing state... [id=/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus]
+azurerm_resource_group.main: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus]
+module.network.azurerm_route_table.private: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/routeTables/rt-tienda-plus-private]
+module.network.azurerm_route_table.public: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/routeTables/rt-tienda-plus-public]
+module.network.azurerm_virtual_network.this: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus]
+module.network.azurerm_network_security_group.private: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/networkSecurityGroups/nsg-tienda-plus-private]
+module.network.azurerm_network_security_group.aca: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/networkSecurityGroups/nsg-tienda-plus-aca]
+module.persistence.azurerm_storage_account.data: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Storage/storageAccounts/sttiendaplustzs8hk]
+module.network.azurerm_subnet.private: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data]
+module.network.azurerm_subnet.aca: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public]
+module.network.azurerm_subnet_route_table_association.aca: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public]
+module.network.azurerm_subnet_network_security_group_association.aca: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-aca-public]
+module.network.azurerm_subnet_route_table_association.private: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data]
+module.network.azurerm_subnet_network_security_group_association.private: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Network/virtualNetworks/vnet-tienda-plus/subnets/snet-private-data]
+module.compute.azurerm_container_app_environment.this: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/managedEnvironments/cae-tienda-plus]
+module.persistence.azurerm_storage_share.data: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.Storage/storageAccounts/sttiendaplustzs8hk/fileServices/default/shares/tienda-data]
+module.compute.azurerm_container_app_environment_storage.data: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/managedEnvironments/cae-tienda-plus/storages/tienda-data]
+module.compute.azurerm_container_app.app: Refreshing state... [id=/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -26,7 +26,7 @@ Terraform will perform the following actions:
 
   # module.compute.azurerm_container_app.app will be updated in-place
   ~ resource "azurerm_container_app" "app" {
-        id                            = "/subscriptions/36527052-64f8-4253-bce6-566ea0be776f/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus"
+        id                            = "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-tienda-plus/providers/Microsoft.App/containerApps/ca-tienda-plus"
         name                          = "ca-tienda-plus"
         tags                          = {
             "hito"      = "3"
