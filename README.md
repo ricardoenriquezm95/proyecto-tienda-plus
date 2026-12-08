@@ -173,3 +173,7 @@ ruff check . && ruff format --check .
 pip install -r tests/e2e/requirements.txt
 pytest tests/e2e -v
 ```
+
+## Hito 3: Infraestructura como Código y patrón Reconciler
+   - Código Terraform: [`infra/`](infra/)
+   - Experimento del patrón Reconciler (capturas y trazas): [docs/hito3.md](docs/hito3.md)
