@@ -42,8 +42,13 @@ module "compute" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   aca_subnet_id       = module.network.aca_subnet_id
-  container_image     = var.container_image
-  app_port            = var.app_port
+  image_registry      = var.image_registry
+  image_tag           = var.image_tag
+  db_host             = module.persistence.db_host
+  db_user             = module.persistence.db_user
+  db_password         = var.db_password
+  admin_token         = var.admin_token
+  internal_api_token  = var.internal_api_token
   cpu                 = var.cpu
   memory              = var.memory
   min_replicas        = var.min_replicas
