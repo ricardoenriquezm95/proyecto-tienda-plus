@@ -1,7 +1,8 @@
-output "storage_account_name" { value = azurerm_storage_account.data.name }
-output "share_name" { value = azurerm_storage_share.data.name }
+output "db_host" {
+  value = azurerm_mssql_server.this.fully_qualified_domain_name
 
-output "storage_account_key" {
-  value     = azurerm_storage_account.data.primary_access_key
-  sensitive = true
+  # Las apps no se crean hasta que las bases de datos estén listas
+  depends_on = [azurerm_mssql_database.this, azurerm_mssql_firewall_rule.azure_services]
 }
+
+output "db_user" { value = "${azurerm_mssql_server.this.administrator_login}@${azurerm_mssql_server.this.name}" }

@@ -4,6 +4,12 @@ variable "location" {
   default     = "westeurope"
 }
 
+variable "sql_location" {
+  description = "Region de Azure SQL. Debe estar en la Union Europea (RGPD)"
+  type        = string
+  default     = "westeurope"
+}
+
 variable "project_name" {
   description = "Prefijo para nombrar los recursos"
   type        = string
@@ -75,9 +81,8 @@ variable "max_replicas" {
   default = 1
 }
 
-# ---------------- Persistencia ----------------
-variable "share_quota_gb" {
-  description = "Cuota en GB del recurso compartido"
-  type        = number
-  default     = 5
+# ---------------- Secretos (GitHub Secrets / secrets.auto.tfvars local) ----------------
+variable "db_password" {
+  type      = string
+  sensitive = true
 }

@@ -26,6 +26,6 @@ output "app_url" {
   value = module.compute.app_url
 }
 
-output "storage_account_name" {
-  value = module.persistence.storage_account_name
+output "db_host" {
+  value = module.persistence.db_host
 }
