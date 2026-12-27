@@ -1,5 +1,5 @@
 variable "location" {
-  description = ""
+  description = "Region de Azure. Debe estar en la Union Europea (RGPD)"
   type        = string
   default     = "westeurope"
 }

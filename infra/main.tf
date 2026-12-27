@@ -1,9 +1,8 @@
-
 locals {
   tags = {
     project   = var.project_name
     managedBy = "terraform"
-    hito      = "3"
+    hito      = "4"
   }
 }
 
