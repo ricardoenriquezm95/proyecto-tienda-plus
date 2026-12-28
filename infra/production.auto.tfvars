@@ -1,6 +1,8 @@
-# Configuración de producción SIN secretos. Se sube a Git para que tu PC y el pipeline
-# comparen la infraestructura con los mismos valores.
 
-# RGPD: West Europe (Países Bajos), dentro de la Unión Europea
+
+# RGPD: West Europe.
 location     = "westeurope"
 sql_location = "westeurope"
+
+# id repo
+github_oidc_prefix = "repo:ricardoenriquezm95@335588996/proyecto-tienda-plus@1427213228"

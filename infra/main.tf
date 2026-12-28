@@ -55,3 +55,15 @@ module "compute" {
   max_replicas        = var.max_replicas
   tags                = local.tags
 }
+
+module "identity" {
+  source = "./modules/identity"
+
+  project_name               = var.project_name
+  resource_group_name        = azurerm_resource_group.main.name
+  resource_group_id          = azurerm_resource_group.main.id
+  location                   = azurerm_resource_group.main.location
+  github_oidc_prefix         = var.github_oidc_prefix
+  tfstate_storage_account_id = var.tfstate_storage_account_id
+  tags                       = local.tags
+}

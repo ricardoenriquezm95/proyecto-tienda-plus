@@ -96,3 +96,15 @@ variable "internal_api_token" {
   type      = string
   sensitive = true
 }
+
+# ---------------- Identidad de GitHub Actions ----------------
+variable "github_oidc_prefix" {
+  description = "repo:USUARIO@ID/REPOSITORIO@ID"
+  type        = string
+}
+
+variable "tfstate_storage_account_id" {
+  description = "ID del Storage Account del estado remoto (Hito 3)"
+  type        = string
+  sensitive   = true
+}
