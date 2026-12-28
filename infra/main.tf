@@ -4,6 +4,12 @@ locals {
     managedBy = "terraform"
     hito      = "4"
   }
+
+  # Una contraseña distinta para la base de datos de cada microservicio
+  db_passwords = {
+    catalog = var.catalog_db_password
+    orders  = var.orders_db_password
+  }
 }
 
 resource "azurerm_resource_group" "main" {
@@ -31,7 +37,7 @@ module "persistence" {
   project_name        = var.project_name
   resource_group_name = azurerm_resource_group.main.name
   location            = var.sql_location
-  db_password         = var.db_password
+  db_passwords        = local.db_passwords
   tags                = local.tags
 }
 
@@ -44,9 +50,8 @@ module "compute" {
   aca_subnet_id       = module.network.aca_subnet_id
   image_registry      = var.image_registry
   image_tag           = var.image_tag
-  db_host             = module.persistence.db_host
-  db_user             = module.persistence.db_user
-  db_password         = var.db_password
+  databases           = module.persistence.databases
+  db_passwords        = local.db_passwords
   admin_token         = var.admin_token
   internal_api_token  = var.internal_api_token
   cpu                 = var.cpu

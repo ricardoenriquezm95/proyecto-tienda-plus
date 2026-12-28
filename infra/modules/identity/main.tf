@@ -15,8 +15,10 @@ resource "azurerm_federated_identity_credential" "github" {
   subject                   = "${var.github_oidc_prefix}:ref:refs/heads/main"
 }
 
-# ---------------- Mínimo privilegio ----------------
-# 1. Leer la infraestructura (terraform plan)
+# ---------------- Permisos de GitHub en Azure ----------------
+# Solo los que necesita para desplegar. No puede borrar recursos ni tocar la base de datos.
+
+# Permiso 1: ver los recursos, para comprobar si alguien los cambió a mano
 resource "azurerm_role_assignment" "reader" {
   scope                = var.resource_group_id
   role_definition_name = "Reader"
@@ -24,7 +26,7 @@ resource "azurerm_role_assignment" "reader" {
   principal_type       = "ServicePrincipal"
 }
 
-# 2. Actualizar las Container Apps, y nada más
+# Permiso 2: poner la nueva versión en las apps
 resource "azurerm_role_definition" "deploy" {
   name              = "${var.project_name}-deploy"
   scope             = var.resource_group_id
@@ -46,7 +48,7 @@ resource "azurerm_role_assignment" "deploy" {
   principal_type     = "ServicePrincipal"
 }
 
-# 3. Leer el estado remoto de Terraform, sin poder modificarlo
+# Permiso 3: leer el estado de Terraform, sin poder modificarlo
 resource "azurerm_role_assignment" "tfstate" {
   for_each = toset(["Reader", "Storage Blob Data Reader"])
 

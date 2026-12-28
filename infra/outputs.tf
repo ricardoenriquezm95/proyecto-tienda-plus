@@ -26,8 +26,8 @@ output "app_url" {
   value = module.compute.app_url
 }
 
-output "db_host" {
-  value = module.persistence.db_host
+output "databases" {
+  value = module.persistence.databases
 }
 
 output "azure_client_id" {

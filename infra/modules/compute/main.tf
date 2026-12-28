@@ -22,14 +22,14 @@ locals {
   # El nombre de cada app es su nombre DNS interno: coincide con services/gateway/nginx.conf
   services = {
     "catalog-service" = {
-      port    = 8000
-      db_name = "catalog_db"
-      env     = { ROOT_PATH = "/catalog", SEED_DEMO_DATA = "true" }
+      port = 8000
+      db   = "catalog"
+      env  = { ROOT_PATH = "/catalog", SEED_DEMO_DATA = "true" }
     }
     "orders-service" = {
-      port    = 8001
-      db_name = "orders_db"
-      env     = { ROOT_PATH = "/orders", CATALOG_SERVICE_URL = "http://catalog-service:8000" }
+      port = 8001
+      db   = "orders"
+      env  = { ROOT_PATH = "/orders", CATALOG_SERVICE_URL = "http://catalog-service:8000" }
     }
   }
 }
@@ -46,7 +46,7 @@ resource "azurerm_container_app" "service" {
 
   secret {
     name  = "db-password"
-    value = var.db_password
+    value = var.db_passwords[each.value.db]
   }
   secret {
     name  = "admin-token"
@@ -69,15 +69,15 @@ resource "azurerm_container_app" "service" {
 
       env {
         name  = "DB_HOST"
-        value = var.db_host
+        value = var.databases[each.value.db].host
       }
       env {
         name  = "DB_USER"
-        value = var.db_user
+        value = var.databases[each.value.db].user
       }
       env {
         name  = "DB_NAME"
-        value = each.value.db_name
+        value = var.databases[each.value.db].name
       }
       env {
         name        = "DB_PASSWORD"

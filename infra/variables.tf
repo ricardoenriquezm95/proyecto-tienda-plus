@@ -82,7 +82,12 @@ variable "max_replicas" {
 }
 
 # ---------------- Secretos (GitHub Secrets / secrets.auto.tfvars local) ----------------
-variable "db_password" {
+variable "catalog_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "orders_db_password" {
   type      = string
   sensitive = true
 }
