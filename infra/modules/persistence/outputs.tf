@@ -1,7 +1,13 @@
-output "storage_account_name" { value = azurerm_storage_account.data.name }
-output "share_name" { value = azurerm_storage_share.data.name }
+# Datos de conexión de cada microservicio (sin contraseñas)
+output "databases" {
+  value = {
+    for key, server in azurerm_mssql_server.this : key => {
+      host = server.fully_qualified_domain_name
+      user = "${server.administrator_login}@${server.name}"
+      name = azurerm_mssql_database.this[key].name
+    }
+  }
 
-output "storage_account_key" {
-  value     = azurerm_storage_account.data.primary_access_key
-  sensitive = true
+  # Las apps no se crean hasta que las bases de datos estén listas
+  depends_on = [azurerm_mssql_firewall_rule.azure_services]
 }

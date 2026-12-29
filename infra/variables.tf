@@ -1,5 +1,11 @@
 variable "location" {
-  description = ""
+  description = "Region de Azure. Debe estar en la Union Europea (RGPD)"
+  type        = string
+  default     = "westeurope"
+}
+
+variable "sql_location" {
+  description = "Region de Azure SQL. Debe estar en la Union Europea (RGPD)"
   type        = string
   default     = "westeurope"
 }
@@ -40,16 +46,16 @@ variable "allowed_ingress" {
 }
 
 # ---------------- Container apps ----------------
-variable "container_image" {
-  description = "Imagen de la app"
+variable "image_registry" {
+  description = "Registro donde la CI publica las imagenes"
   type        = string
-  default     = "mcr.microsoft.com/k8se/quickstart:latest"
+  default     = "ghcr.io/ricardoenriquezm95"
 }
 
-variable "app_port" {
-  description = "Puerto en el que escucha el contenedor"
-  type        = number
-  default     = 80
+variable "image_tag" {
+  description = "Etiqueta inicial. Despues del primer despliegue la gestiona cd.yml"
+  type        = string
+  default     = "sha-e9b4f45"
 }
 
 variable "cpu" {
@@ -65,19 +71,45 @@ variable "memory" {
 }
 
 variable "min_replicas" {
-  description = "Sin trafico no escala"
+  description = "Una replica siempre activa"
   type        = number
-  default     = 0
+  default     = 1
 }
 
 variable "max_replicas" {
   type    = number
-  default = 1
+  default = 2
 }
 
-# ---------------- Persistencia ----------------
-variable "share_quota_gb" {
-  description = "Cuota en GB del recurso compartido"
-  type        = number
-  default     = 5
+# ---------------- Secretos (GitHub Secrets / secrets.auto.tfvars local) ----------------
+variable "catalog_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "orders_db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "admin_token" {
+  type      = string
+  sensitive = true
+}
+
+variable "internal_api_token" {
+  type      = string
+  sensitive = true
+}
+
+# ---------------- Identidad de GitHub Actions ----------------
+variable "github_oidc_prefix" {
+  description = "repo:USUARIO@ID/REPOSITORIO@ID"
+  type        = string
+}
+
+variable "tfstate_storage_account_id" {
+  description = "ID del Storage Account del estado remoto (Hito 3)"
+  type        = string
+  sensitive   = true
 }
