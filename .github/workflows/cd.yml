@@ -1,0 +1,72 @@
+# Despliegue Continuo
+# CI correcta en main -> audit (detecta drift) -> deploy (Rolling Update)
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # auth de azure
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+env:
+  # Commit que ha superado la CI
+  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  audit:
+    name: Auditoría del Reconciler
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_RESOURCE_PROVIDER_REGISTRATIONS: "none" # la identidad no puede registrar proveedores
+      TF_VAR_catalog_db_password: ${{ secrets.CATALOG_DB_PASSWORD }}
+      TF_VAR_orders_db_password: ${{ secrets.ORDERS_DB_PASSWORD }}
+      TF_VAR_admin_token: ${{ secrets.ADMIN_TOKEN }}
+      TF_VAR_internal_api_token: ${{ secrets.INTERNAL_API_TOKEN }}
+      TF_VAR_tfstate_storage_account_id: ${{ secrets.TFSTATE_STORAGE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Terraform init
+        run: |
+          terraform init -input=false \
+            -backend-config="storage_account_name=${TF_VAR_tfstate_storage_account_id##*/}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=hito3/terraform.tfstate" \
+            -backend-config="use_azuread_auth=true"
+
+      - name: Detectar drift
+        run: |
+          # 0 = sin cambios, 1 = error, 2 = drift
+          CODE=0
+          terraform plan -detailed-exitcode -input=false -no-color -lock=false || CODE=$?
+          if [ "$CODE" -eq 2 ]; then
+            echo "::error::Drift detectado. Despliegue detenido: reconcilia con terraform apply."
+          fi
+          exit "$CODE"
