@@ -1,5 +1,4 @@
 # Despliegue Continuo
-# CI correcta en main -> audit (detecta drift) -> deploy (Rolling Update)
 name: CD
 
 on:
@@ -70,3 +69,48 @@ jobs:
             echo "::error::Drift detectado. Despliegue detenido: reconcilia con terraform apply."
           fi
           exit "$CODE"
+
+  deploy:
+    name: Desplegar en Azure Container Apps
+    needs: [audit] # si hay drift, no se ejcuta e job
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RESOURCE_GROUP: rg-tienda-plus
+      REGISTRY: ghcr.io/ricardoenriquezm95
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Rolling Update de las tres apps
+        run: |
+          TAG="sha-${DEPLOY_SHA::7}" # etiqueta inmutable: identifica el commit desplegado
+
+          desplegar() {
+            az containerapp update --name "$1" --resource-group "$RESOURCE_GROUP" \
+              --image "$REGISTRY/$2:$TAG" --output none
+
+            # La revisión anterior atiende el tráfico hasta que la nueva está lista
+            for _ in $(seq 1 30); do
+              read -r NUEVA LISTA < <(az containerapp show --name "$1" --resource-group "$RESOURCE_GROUP" \
+                --query "[[properties.latestRevisionName, properties.latestReadyRevisionName]]" --output tsv)
+              if [ "$NUEVA" = "$LISTA" ]; then echo "$1: $LISTA lista ($TAG)"; return 0; fi
+              sleep 10
+            done
+            echo "::error::$1 no está lista. La revisión anterior sigue activa."
+            return 1
+          }
+
+          desplegar catalog-service tienda-plus-catalog-service
+          desplegar orders-service tienda-plus-orders-service
+          desplegar ca-tienda-plus tienda-plus-gateway
+
+      - name: Comprobar que la aplicación responde
+        run: |
+          FQDN=$(az containerapp show --name ca-tienda-plus --resource-group "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn --output tsv)
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://$FQDN/api/v1/products/list"
