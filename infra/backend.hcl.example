@@ -1,0 +1,5 @@
+# Copia como backend.hcl y usa: terraform init -backend-config=backend.hcl
+resource_group_name  = "rg-tienda-plus-tfstate"
+storage_account_name = "tiendaplustfstatetunombre"
+container_name       = "tfstate"
+key                  = "hito3/terraform.tfstate"
