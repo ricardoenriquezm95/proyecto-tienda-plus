@@ -5,7 +5,7 @@
 ## 1. Despliegue Continuo
 Pipeline: [`cd.yml`](../.github/workflows/cd.yml)
 
-`CI correcta en main` → `audit` (detecta drift) → `deploy` (Rolling Update)
+`CI correcta en main` -> `audit` (detecta drift) -> `deploy` (Rolling Update)
 
 - **Activación automática:** el workflow se lanza cuando la CI termina bien en `main`.
 - **Imágenes:** se descargan de GitHub Container Registry con la etiqueta `sha-<commit>`, que identifica la versión desplegada.
@@ -23,3 +23,23 @@ Pipeline: [`cd.yml`](../.github/workflows/cd.yml)
 |---|---|---|
 | `catalog-service` | Contenedor SQL Server propio | Servidor Azure SQL propio con `catalog_db` |
 | `orders-service` | Contenedor SQL Server propio | Servidor Azure SQL propio con `orders_db` |
+
+## 2. Auditoría del Reconciler
+Antes de desplegar, el job `audit` ejecuta `terraform plan -detailed-exitcode`:
+
+| Código | Significado | Resultado |
+|---|---|---|
+| 0 | Sin diferencias | Se despliega |
+| 1 | Error | Se detiene |
+| 2 | Drift | Se detiene |
+
+La versión de la imagen la gestiona `cd.yml`, por lo que Terraform ignora ese campo (`ignore_changes`). El resto de la configuración sí se audita.
+
+**1. Cambio manual en el portal:** réplicas máximas de 2 a 5.
+![Cambio manual](img/hito4/04-drift-portal.png)
+
+**2. El pipeline detecta el drift y no despliega.**
+![Pipeline detenido](img/hito4/05-cd-drift.png)
+
+**3. Reconciliación con `terraform apply`.**
+![Reconciliación](img/hito4/06-apply-reconcile.png)
