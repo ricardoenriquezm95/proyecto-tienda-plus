@@ -1,4 +1,3 @@
-
 ### 1. Descripción del dominio
 ---
 #### Problema de negocio
@@ -34,7 +33,7 @@ El problema de negocio no es “gestionar productos de la tienda” sino más bi
 | Autoservicio bajo demanda  | Todos los recursos se crean y destruyen sin intervención humana del proveedor, desde Terraform y GitHub Actions.  | 
 | Acceso amplio a la red  | La API se expone por HTTPS en un endpoint público de Azure, accesible desde cualquier navegador, móvil o cliente HTTP mediante protocolos estándar.   |
 | Asignación común de recursos  | Los contenedores se ejecutan sobre la infraestructura compartida de azure container Apps y la BD sobre un servicio gestionado por azure. | 
-| Rápida elasticidad  | Container Apps escala cada microservicio de forma independiente según peticiones HTTP concurrentes maximo a 5 réplicas y vuelve a 0 cuando no hay tráfico. |
+| Rápida elasticidad  | Container Apps escala cada microservicio de forma independiente según la carga, entre 1 y 2 réplicas. |
 | Servicio medido  | Azure factura por segundos de vCPU / memoria y número de peticiones y por horas de cómputo y GB de almacenamiento. Azure monitor y cost management muestran el consumo real, lo que permite ajustar recursos y presupuestos. |
 
 ### 3.Mapeo de actores NIST SP 500-292
@@ -62,7 +61,7 @@ El problema de negocio no es “gestionar productos de la tienda” sino más bi
 | Lenguaje / framework | Python 3.12 + FastAPI |
 | Contenedores | Docker + Docker Compose (entorno local) |
 | Cómputo en la nube | Azure Container Apps |
-| Registro de imágenes | Azure Container Registry (ACR) |
+| Registro de imágenes | GitHub Container Registry (GHCR) |
 | Persistencia | Azure SQL Database — 1 base de datos por microservicio |
 | Infraestructura como código  | Terraform |
 | CI/CD  | GitHub Actions |
@@ -177,3 +176,17 @@ pytest tests/e2e -v
 ## Hito 3: Infraestructura como Código y patrón Reconciler
    - Código Terraform: [`infra/`](infra/)
    - Experimento del patrón Reconciler (capturas y trazas): [docs/hito3.md](docs/hito3.md)
+
+## Hito 4: Despliegue Continuo, Reconciliación y Seguridad
+**Aplicación en vivo:** [https://ca-tienda-plus.ambitiousglacier-78079cf1.westeurope.azurecontainerapps.io/api/v1/products/list](https://ca-tienda-plus.ambitiousglacier-78079cf1.westeurope.azurecontainerapps.io/api/v1/products/list)
+
+| Entregable | Código | Evidencia |
+|---|---|---|
+| Despliegue continuo | [`cd.yml`](.github/workflows/cd.yml), job `deploy` | [CD en verde](docs/img/hito4/01-cd-ok.png) |
+| Auditoría del Reconciler | [`cd.yml`](.github/workflows/cd.yml), job `audit` | [Drift detectado](docs/img/hito4/05-cd-drift.png) |
+| Secretos y mínimo privilegio | [`infra/modules/identity`](infra/modules/identity/main.tf) | [Secretos](docs/img/hito4/08-github-secrets.png) y [roles](docs/img/hito4/07-iam.png) |
+| RGPD | [`production.auto.tfvars`](infra/production.auto.tfvars) | [Región de la UE](docs/img/hito4/09-region-ue.png) |
+
+![CD en verde](docs/img/hito4/01-cd-ok.png)
+
+Documentación completa: [docs/hito4.md](docs/hito4.md)
