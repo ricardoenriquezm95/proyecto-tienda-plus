@@ -43,3 +43,39 @@ La versión de la imagen la gestiona `cd.yml`, por lo que Terraform ignora ese c
 
 **3. Reconciliación con `terraform apply`.**
 ![Reconciliación](img/hito4/06-apply-reconcile.png)
+
+## 3. Seguridad
+
+### Modelo de Responsabilidad Compartida
+
+| Responsable | Qué protege |
+|---|---|
+| Microsoft | Centros de datos, hardware, sistema operativo y parches de Container Apps y Azure SQL |
+| Alumno | Código e imágenes, permisos, secretos, configuración de red, datos y región |
+
+### Secretos
+Las contraseñas y los tokens están en GitHub Secrets y llegan a las apps como secretos de Container Apps. GitHub se autentica en Azure con OIDC, un token temporal, así que no hay ninguna contraseña de Azure guardada. No existen claves SSH porque no hay máquinas virtuales.
+
+![GitHub Secrets](img/hito4/08-github-secrets.png)
+
+### Mínimo privilegio
+La identidad de GitHub Actions ([`modules/identity`](../infra/modules/identity/main.tf)) solo puede:
+1. Leer el grupo de recursos.
+2. Actualizar las Container Apps.
+3. Leer el estado de Terraform, sin modificarlo.
+
+No puede crear ni borrar bases de datos, cambiar la red ni conceder permisos.
+
+![Roles asignados](img/hito4/07-iam.png)
+
+## 4. Cumplimiento del RGPD
+El dato personal que se trata es el correo del cliente, guardado en `orders_db`. Las regiones se fijan de forma explícita en [`production.auto.tfvars`](../infra/production.auto.tfvars) y las dos están en la Unión Europea:
+
+| Recurso | Región |
+|---|---|
+| Aplicaciones | West Europe (Países Bajos) |
+| Bases de datos y sus copias de seguridad | Spain Central (Madrid) |
+
+Las bases de datos están en Madrid porque Azure no permitía crearlas en West Europe con esta suscripción.
+
+![Región de los recursos](img/hito4/09-region-ue.png)
